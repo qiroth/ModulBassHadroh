@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Modul Bass Hadroh</title>
+<style>
+  :root{
+    --bg:#16110D;
+    --surface:#221912;
+    --surface2:#2b1f16;
+    --line:#3a2c1f;
+    --brass:#C89B4A;
+    --brass-light:#E3BE72;
+    --leather:#8a3626;
+    --cream:#F2E9D8;
+    --muted:#9C8A72;
+    --good:#6B9B5E;
+    --warn:#D9643A;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse at top, #241a12 0%, var(--bg) 55%);
+    color:var(--cream);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    min-height:100vh;
+    padding:20px 16px 60px;
+  }
+  h1,h2{
+    font-family:Georgia,"Times New Roman",serif;
+    font-weight:700;
+    margin:0;
+  }
+  .wrap{max-width:640px;margin:0 auto;}
+
+  header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding-bottom:18px;
+    border-bottom:1px solid var(--line);
+    margin-bottom:22px;
+  }
+  header .title-block h1{
+    font-size:23px;
+    letter-spacing:0.5px;
+    color:var(--brass-light);
+  }
+  header .title-block p{
+    margin:4px 0 0;
+    font-size:12.5px;
+    color:var(--muted);
+    letter-spacing:0.3px;
+  }
+  .status-pill{
+    display:flex;align-items:center;gap:7px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    padding:7px 12px;
+    border-radius:999px;
+    font-size:12px;
+    color:var(--muted);
+    white-space:nowrap;
+  }
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--warn);flex:none;}
+  .dot.on{background:var(--good);box-shadow:0 0 8px var(--good);}
+
+  .card{
+    background:linear-gradient(180deg,var(--surface),var(--surface2));
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:20px;
+    margin-bottom:18px;
+  }
+  .card-head{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    margin-bottom:14px;
+  }
+  .card-head h2{font-size:16px;color:var(--cream);}
+  .card-head .eyebrow{
+    font-size:11px;
+    color:var(--brass);
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+  }
+  .active-tag{
+    font-size:11px;
+    color:var(--bg);
+    background:var(--brass);
+    padding:3px 9px;
+    border-radius:999px;
+    font-weight:600;
+  }
+
+  .mode-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+  }
+  .mode-grid.two{grid-template-columns:repeat(2,1fr);}
+  .mode-btn{
+    background:var(--surface);
+    border:1px solid var(--line);
+    color:var(--cream);
+    padding:16px 8px;
+    border-radius:12px;
+    font-size:14px;
+    font-weight:600;
+    cursor:pointer;
+    transition:all .15s ease;
+    text-align:center;
+  }
+  .mode-btn:active{transform:scale(0.96);}
+  .mode-btn.active{
+    background:linear-gradient(160deg,var(--brass-light),var(--brass));
+    color:#241a0d;
+    border-color:var(--brass);
+    box-shadow:0 4px 14px -4px rgba(200,155,74,0.5);
+  }
+
+  .knob-row{
+    display:flex;
+    gap:22px;
+    justify-content:space-around;
+    flex-wrap:wrap;
+  }
+  .knob-block{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:8px;
+  }
+  .knob-block .label{
+    font-size:12px;
+    color:var(--muted);
+    letter-spacing:0.5px;
+  }
+  .knob{
+    position:relative;
+    width:132px;height:132px;
+    touch-action:none;
+    cursor:grab;
+  }
+  .knob svg{width:100%;height:100%;transform:rotate(135deg);}
+  .knob .track{fill:none;stroke:var(--line);stroke-width:10;}
+  .knob .arc{fill:none;stroke:var(--brass);stroke-width:10;stroke-linecap:round;
+    filter:drop-shadow(0 0 4px rgba(200,155,74,0.5));}
+  .knob .rim-dot{fill:var(--muted);}
+  .knob-center{
+    position:absolute;inset:16px;
+    border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #2c2015, #17110b 75%);
+    border:1px solid var(--line);
+    display:flex;flex-direction:column;
+    align-items:center;justify-content:center;
+  }
+  .knob-center .val{font-size:22px;font-weight:700;color:var(--brass-light);}
+  .knob-center .unit{font-size:10px;color:var(--muted);margin-top:2px;}
+
+  .wifi-form{display:flex;flex-direction:column;gap:10px;}
+  .wifi-form input{
+    background:var(--surface);
+    border:1px solid var(--line);
+    color:var(--cream);
+    padding:10px 12px;
+    border-radius:10px;
+    font-size:14px;
+  }
+  .wifi-form button{
+    background:var(--leather);
+    color:var(--cream);
+    border:none;
+    padding:11px;
+    border-radius:10px;
+    font-weight:600;
+    font-size:13.5px;
+    cursor:pointer;
+  }
+  footer{
+    text-align:center;
+    color:var(--muted);
+    font-size:11.5px;
+    margin-top:26px;
+    letter-spacing:0.3px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="title-block">
+      <h1>Modul Bass Hadroh</h1>
+      <p>Kontrol mode &amp; sensitivitas pukulan</p>
+    </div>
+    <div class="status-pill">
+      <span class="dot" id="statusDot"></span>
+      <span id="statusText">menghubungkan…</span>
+    </div>
+  </header>
+
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <div class="eyebrow">Input 1 · Mic Kiri</div>
+        <h2>6 Mode Bass</h2>
+      </div>
+      <span class="active-tag" id="tagMode1">Mode 1</span>
+    </div>
+    <div class="mode-grid" id="grid1"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <div class="eyebrow">Input 2 · Mic Kanan</div>
+        <h2>2 Mode Bass</h2>
+      </div>
+      <span class="active-tag" id="tagMode2">Mode 1</span>
+    </div>
+    <div class="mode-grid two" id="grid2"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <div class="eyebrow">Kalibrasi</div>
+        <h2>Threshold Trigger</h2>
+      </div>
+    </div>
+    <div class="knob-row">
+      <div class="knob-block">
+        <div class="knob" id="knob1"></div>
+        <div class="label">Sensitivitas CH1</div>
+      </div>
+      <div class="knob-block">
+        <div class="knob" id="knob2"></div>
+        <div class="label">Sensitivitas CH2</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <div class="eyebrow">Jaringan</div>
+        <h2>Sambungkan ke WiFi</h2>
+      </div>
+    </div>
+    <div class="wifi-form">
+      <input type="text" id="wifiSsid" placeholder="Nama WiFi (SSID)">
+      <input type="password" id="wifiPass" placeholder="Password WiFi">
+      <button onclick="saveWifi()">Simpan &amp; Restart Modul</button>
+    </div>
+  </div>
+
+  <footer>Modul aktif di jaringan <strong>HadrohBass</strong> · IP <span id="ipAddr">–</span></footer>
+</div>
+
+<script>
+const MODE1_COUNT = 6;
+const MODE2_COUNT = 2;
+let state = { mode1:1, mode2:1, thresh1:90, thresh2:90 };
+
+// ---------- render tombol mode ----------
+function buildGrid(gridId, count, input){
+  const grid = document.getElementById(gridId);
+  grid.innerHTML = "";
+  for(let i=1;i<=count;i++){
+    const btn = document.createElement("button");
+    btn.className = "mode-btn";
+    btn.textContent = "Mode " + i;
+    btn.onclick = () => setMode(input, i);
+    grid.appendChild(btn);
+  }
+}
+buildGrid("grid1", MODE1_COUNT, 1);
+buildGrid("grid2", MODE2_COUNT, 2);
+
+function refreshActiveButtons(){
+  document.querySelectorAll("#grid1 .mode-btn").forEach((b,idx)=>{
+    b.classList.toggle("active", idx+1 === state.mode1);
+  });
+  document.querySelectorAll("#grid2 .mode-btn").forEach((b,idx)=>{
+    b.classList.toggle("active", idx+1 === state.mode2);
+  });
+  document.getElementById("tagMode1").textContent = "Mode " + state.mode1;
+  document.getElementById("tagMode2").textContent = "Mode " + state.mode2;
+}
+
+function setMode(input, mode){
+  if(input===1) state.mode1 = mode; else state.mode2 = mode;
+  refreshActiveButtons();
+  fetch(`/api/mode?input=${input}&mode=${mode}`).catch(()=>{});
+}
+
+// ---------- knob threshold (drag melingkar) ----------
+function makeKnob(containerId, initialValue, onChange){
+  const el = document.getElementById(containerId);
+  const R = 56, C = 66;
+  el.innerHTML = `
+    <svg viewBox="0 0 132 132">
+      <circle class="track" cx="${C}" cy="${C}" r="${R}"
+        stroke-dasharray="264 352"></circle>
+      <circle class="arc" id="${containerId}-arc" cx="${C}" cy="${C}" r="${R}"
+        stroke-dasharray="0 352"></circle>
+    </svg>
+    <div class="knob-center">
+      <div class="val" id="${containerId}-val">0</div>
+      <div class="unit">0–255</div>
+    </div>`;
+  const arc = document.getElementById(containerId+"-arc");
+  const valEl = document.getElementById(containerId+"-val");
+  const ARC_LEN = 264; // panjang arc aktif (dari total keliling 352, sudut ~270°)
+
+  let value = initialValue;
+
+  function render(){
+    const frac = value/255;
+    arc.setAttribute("stroke-dasharray", (ARC_LEN*frac) + " 352");
+    valEl.textContent = value;
+  }
+  render();
+
+  function angleToValue(cx, cy, x, y){
+    let ang = Math.atan2(y-cy, x-cx) * 180/Math.PI; // -180..180, sudah relatif ke rotasi svg 135deg
+    ang = ang + 180;              // 0..360, offset supaya nyaman dihitung
+    // knob diputar 135deg via CSS, area aktif 270 derajat mulai dari situ
+    let a = (ang - 45 + 360) % 360;
+    if(a > 270) a = a>315 ? 0 : 270;
+    return Math.round((a/270)*255);
+  }
+
+  let dragging = false;
+  function pointerPos(ev){
+    const rect = el.getBoundingClientRect();
+    const p = ev.touches ? ev.touches[0] : ev;
+    return {x:p.clientX-rect.left, y:p.clientY-rect.top, cx:rect.width/2, cy:rect.height/2};
+  }
+  function start(ev){ dragging=true; move(ev); ev.preventDefault(); }
+  function move(ev){
+    if(!dragging) return;
+    const p = pointerPos(ev);
+    value = angleToValue(p.cx, p.cy, p.x, p.y);
+    render();
+    onChange(value);
+    ev.preventDefault();
+  }
+  function end(){ dragging=false; }
+
+  el.addEventListener("mousedown", start);
+  window.addEventListener("mousemove", move);
+  window.addEventListener("mouseup", end);
+  el.addEventListener("touchstart", start, {passive:false});
+  window.addEventListener("touchmove", move, {passive:false});
+  window.addEventListener("touchend", end);
+
+  return { setValue:(v)=>{ value=v; render(); } };
+}
+
+let debounceTimer1, debounceTimer2;
+const knob1 = makeKnob("knob1", state.thresh1, (v)=>{
+  clearTimeout(debounceTimer1);
+  debounceTimer1 = setTimeout(()=>fetch(`/api/threshold?ch=1&value=${v}`).catch(()=>{}), 80);
+});
+const knob2 = makeKnob("knob2", state.thresh2, (v)=>{
+  clearTimeout(debounceTimer2);
+  debounceTimer2 = setTimeout(()=>fetch(`/api/threshold?ch=2&value=${v}`).catch(()=>{}), 80);
+});
+
+// ---------- wifi form ----------
+function saveWifi(){
+  const ssid = document.getElementById("wifiSsid").value.trim();
+  const pass = document.getElementById("wifiPass").value;
+  if(!ssid){ alert("Isi nama WiFi dulu"); return; }
+  fetch(`/api/wifi?ssid=${encodeURIComponent(ssid)}&pass=${encodeURIComponent(pass)}`)
+    .then(()=>alert("Tersimpan. Modul akan restart, sambungkan ulang ke WiFi HadrohBass jika perlu."))
+    .catch(()=>alert("Gagal menyimpan, cek koneksi ke modul."));
+}
+
+// ---------- polling status ----------
+function pollStatus(){
+  fetch("/api/status").then(r=>r.json()).then(d=>{
+    state.mode1 = d.mode1; state.mode2 = d.mode2;
+    refreshActiveButtons();
+    document.getElementById("statusDot").classList.add("on");
+    document.getElementById("statusText").textContent = d.sta_connected ? "terhubung wifi" : "mode access point";
+    document.getElementById("ipAddr").textContent = d.ip;
+  }).catch(()=>{
+    document.getElementById("statusDot").classList.remove("on");
+    document.getElementById("statusText").textContent = "tidak terhubung";
+  });
+}
+refreshActiveButtons();
+pollStatus();
+setInterval(pollStatus, 2000);
+</script>
+</body>
+</html>
